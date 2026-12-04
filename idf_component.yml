@@ -1,6 +1,7 @@
 version: "0.6.0"
 description: 流式音频播放组件：Feed 推流 → 解码（MP3/AAC/WAV/FLAC/M4A/OGG/TS…）→ I2S 输出
 license: MIT
+repository: "https://github.com/smalllin0/my-audio-player.git"
 
 dependencies:
   idf: ">=5.3"
