@@ -1,0 +1,46 @@
+menu "MyAudio 组件配置"
+
+    config MY_AUDIO_INPUT_RING_KB
+        int "输入环形缓冲（KB）"
+        default 8
+        range 2 64
+        help
+            单位 KB（内部按 ×1024 换算成字节）。
+            压缩数据的缓冲，也是抗抖动深度：MP3 128kbps 下 12KB ≈ 0.75 秒，16KB ≈ 1 秒。
+            解码器直接读这块缓冲区（零拷贝），所以它同时决定单次喂进解码器的最大字节数，
+            不再有独立的请求暂存区，这里的值就是解码输入窗口。
+            这是 C3 上最值得花的 RAM，比抬高 PCM 缓冲有用。
+
+    config MY_AUDIO_PCM_BUFFER_KB
+        int "单帧 PCM 缓冲（KB）"
+        default 8
+        range 2 64
+        help
+            单位 KB（内部按 ×1024 换算成字节）。
+            单次解码输出的缓冲，不足时组件会按解码器要求的 needed_size 自动扩容
+            （上限 64KB）。MP3/AAC 一帧 4KB 左右，默认值足够；
+            FLAC 帧较大，留大一些可避免反复扩容。
+
+    config MY_AUDIO_RS_BITS_8
+        bool "重采样支持 8 bit"
+        default y
+        help
+            16 bit 模板恒被编入，这里勾的位深才额外编译（源位深与目标位深共用一组开关）。
+            只有在需要播 WAV 8 bit、或把 sink 固定成 8 bit 时才勾。
+            未勾选的位深会让对应的重采样请求退化为「本流跟随源格式」，
+            并在日志里打一条警告。每多一种位深约 0.6 KB 代码。
+
+    config MY_AUDIO_RS_BITS_24
+        bool "重采样支持 24 bit"
+        default y
+        help
+            勾上后可以读 24 bit 源（常见于 24 bit WAV/FLAC），也可以把 sink 固定成 24 bit。
+            不勾时 24 bit 源仍能跟随播放（sink 开 24 bit），只是不做采样率/声道转换。
+
+    config MY_AUDIO_RS_BITS_32
+        bool "重采样支持 32 bit"
+        default y
+        help
+            32 bit 整数 PCM（源或目标）。绝大多数音频用不到，默认关闭。
+
+endmenu

@@ -1,0 +1,19 @@
+idf_component_register(
+    SRCS
+        "src/my_audio_types.cc"
+        "src/my_audio_ring.cc"
+        "src/my_audio_detect.cc"
+        "src/my_audio_decoder.cc"
+        "src/my_audio_resample.cc"
+        "src/my_audio_player.cc"
+        "src/my_audio_i2s.cc"
+    INCLUDE_DIRS
+        "include"
+    PRIV_INCLUDE_DIRS
+        "src"
+    REQUIRES
+        esp_driver_i2s
+    PRIV_REQUIRES
+        esp_audio_codec
+        freertos
+)
